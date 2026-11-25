@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.wire)
     alias(libs.plugins.compose.compiler)
 }
 
@@ -32,6 +33,8 @@ android {
 }
 
 kotlin { jvmToolchain(17) }
+
+wire { kotlin {} }
 
 dependencies {
     implementation(platform(libs.androidx.compose.bom))
