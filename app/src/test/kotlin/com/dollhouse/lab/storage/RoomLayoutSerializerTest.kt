@@ -30,7 +30,9 @@ class RoomLayoutSerializerTest {
                 RoomLayoutSerializer.writeTo(defaultRoomLayout, output)
                 val bytes = output.toByteArray()
 
-                RoomLayoutSerializer.readFrom(bytes.inputStream(length = bytes.size - 1))
+                RoomLayoutSerializer.readFrom(
+                    bytes.inputStream(offset = 0, length = bytes.size - 1)
+                )
             }
         }
     }
