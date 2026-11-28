@@ -88,6 +88,9 @@ Drag furniture on the 2D floor plan to move it in the 3D room as you drag.
 Drag in the 3D view to orbit the room, or pinch to zoom. The room and plan
 stack in portrait and sit side by side in landscape.
 
+Room Studio saves the layout when you finish dragging, so furniture stays in
+place after you restart the app. Tap **Reset** to restore the starting layout.
+
 <p align="center">
   <img src="docs/room-studio.gif" alt="Dragging the bed on the floor plan moves the bed and pillow in the 3D room" width="320">
 </p>
@@ -107,14 +110,16 @@ stack in portrait and sit side by side in landscape.
 5. **Select and drag furniture.** A tap selects the topmost item under the
    finger. Dragging keeps the initial grab offset and clamps the item to the
    room bounds.
-6. **Restore the layout after rotation.** `rememberSaveable` stores furniture
-   IDs and their center coordinates.
+6. **Keep the layout across rotation.** `RoomStudioViewModel` holds the current
+   layout in memory for both views.
 7. **Bring 3D into Room Studio.** Extracting `FilamentSurface` lets both screens
    reuse it. Room Studio places it beside the plan in landscape and above it
    in portrait, with a camera position that survives rotation.
 8. **Link the plan to the scene.** A drag updates `RoomLayout`. Filament applies
    the new positions to existing parent transforms while keeping the scene
    alive.
+9. **Save the layout between launches.** DataStore writes the layout as Protobuf
+   to `room_layout.pb` when a drag ends or you tap **Reset**.
 
 </details>
 
