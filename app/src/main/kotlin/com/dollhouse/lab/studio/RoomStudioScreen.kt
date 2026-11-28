@@ -15,6 +15,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -65,6 +66,11 @@ internal fun RoomStudioScreen(onBack: () -> Unit, modifier: Modifier = Modifier)
                         painter = painterResource(R.drawable.ic_arrow_back),
                         contentDescription = stringResource(R.string.action_back),
                     )
+                }
+            },
+            actions = {
+                TextButton(onClick = roomViewModel::resetLayout, enabled = layout != null) {
+                    Text(stringResource(R.string.action_reset_layout))
                 }
             },
         )

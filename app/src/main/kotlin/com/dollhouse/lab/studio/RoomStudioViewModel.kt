@@ -37,6 +37,11 @@ internal class RoomStudioViewModel(private val store: DataStore<RoomLayout>) : V
         _layout.update { it?.moveFurniture(id, centerX, centerZ) }
     }
 
+    fun resetLayout() {
+        _layout.value = defaultRoomLayout
+        saveLayout()
+    }
+
     fun saveLayout() {
         val snapshot = _layout.value ?: return
         viewModelScope.launch {

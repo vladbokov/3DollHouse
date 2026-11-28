@@ -18,4 +18,5 @@
     <string name="lab_status_ready">ready</string>
     <string name="filament_lab_placeholder">3D scene will appear here</string>
     <string name="action_back">Back</string>
+    <string name="action_reset_layout">Reset</string>
 </resources>
