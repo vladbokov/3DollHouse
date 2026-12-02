@@ -1,0 +1,38 @@
+syntax = "proto3";
+
+package dollhouse.v1;
+
+option java_package = "com.dollhouse.lab.storage.proto";
+
+message SavedRoomLayout {
+  float width = 1;
+  float depth = 2;
+  float height = 3;
+  SavedOpening door = 4;
+  SavedOpening window = 5;
+  repeated SavedFurniture furniture = 6;
+  // New v1 saves write 1 and an omitted version reads as 0
+  int32 version = 7;
+}
+
+// Position and size along the wall, measured in meters
+message SavedOpening {
+  float min_x = 1;
+  float min_y = 2;
+  float width = 3;
+  float height = 4;
+}
+
+message SavedFurniture {
+  string id = 1;
+  SavedFurnitureType type = 2;
+  float center_x = 3;
+  float center_z = 4;
+}
+
+enum SavedFurnitureType {
+  SAVED_FURNITURE_TYPE_UNSPECIFIED = 0;
+  SAVED_FURNITURE_TYPE_RUG = 1;
+  SAVED_FURNITURE_TYPE_BED = 2;
+  SAVED_FURNITURE_TYPE_WARDROBE = 3;
+}

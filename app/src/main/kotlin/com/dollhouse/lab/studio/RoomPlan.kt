@@ -37,11 +37,13 @@ internal fun RoomPlan(
     layout: RoomLayout,
     palette: ToyRoomPalette,
     onMoveFurniture: (id: String, centerX: Float, centerZ: Float) -> Unit,
+    onMoveEnd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var selectedFurnitureId by rememberSaveable { mutableStateOf<String?>(null) }
     val currentLayout by rememberUpdatedState(layout)
     val moveFurniture by rememberUpdatedState(onMoveFurniture)
+    val moveEnd by rememberUpdatedState(onMoveEnd)
     val paddingPx = with(LocalDensity.current) { 16.dp.toPx() }
     val floorColor = Color(palette.wood)
     val wallColor = Color(palette.warmWhite)
@@ -72,6 +74,13 @@ internal fun RoomPlan(
             }
             .pointerInput(paddingPx) {
                 var grab: FurnitureGrab? = null
+
+                fun finishMove() {
+                    if (grab == null) return
+                    grab = null
+                    moveEnd()
+                }
+
                 detectDragGestures(
                     orientationLock = null,
                     onDragStart = start@{ down, _, _ ->
@@ -93,8 +102,8 @@ internal fun RoomPlan(
                                 activeGrab.transform.toRoom(change.position) - activeGrab.offset
                             moveFurniture(activeGrab.itemId, center.x, center.y)
                         },
-                    onDragEnd = { grab = null },
-                    onDragCancel = { grab = null },
+                    onDragEnd = { finishMove() },
+                    onDragCancel = { finishMove() },
                 )
             }
     ) {
