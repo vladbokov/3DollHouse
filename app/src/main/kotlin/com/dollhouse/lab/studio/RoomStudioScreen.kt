@@ -31,7 +31,7 @@ import com.dollhouse.lab.filament.FilamentSurface
 import com.dollhouse.lab.filament.applyGesture
 import com.dollhouse.lab.filament.rememberRoomOrbitCamera
 import com.dollhouse.lab.model.RoomLayout
-import com.google.android.filament.Engine
+import com.dollhouse.lab.ui.theme.rememberToyRoomPalette
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -39,18 +39,20 @@ internal fun RoomStudioScreen(onBack: () -> Unit, modifier: Modifier = Modifier)
     val roomViewModel: RoomStudioViewModel = viewModel(factory = RoomStudioViewModel.Factory)
     val layout by roomViewModel.layout.collectAsState()
     var orbit by rememberRoomOrbitCamera()
+    val palette = rememberToyRoomPalette()
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
 
     val panels: @Composable (RoomLayout, Modifier) -> Unit = { layout, panelModifier ->
         FilamentSurface(
             layout = layout,
-            requestedBackend = Engine.Backend.OPENGL,
+            palette = palette,
             orbit = orbit,
             onCameraGesture = { pan, zoom -> orbit = orbit.applyGesture(pan, zoom) },
             modifier = panelModifier,
         )
         RoomPlan(
             layout = layout,
+            palette = palette,
             onMoveFurniture = roomViewModel::moveFurniture,
             onMoveEnd = roomViewModel::saveLayout,
             modifier = panelModifier,
@@ -80,7 +82,9 @@ internal fun RoomStudioScreen(onBack: () -> Unit, modifier: Modifier = Modifier)
                 .fillMaxWidth()
                 .windowInsetsPadding(
                     WindowInsets.safeDrawing.only(
-                        WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))
+                        WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
+                    )
+                )
         if (isLandscape) {
             Row(contentModifier) { panels(loadedLayout, Modifier.weight(1f).fillMaxHeight()) }
         } else {

@@ -40,30 +40,26 @@ private fun Opening.toSaved(): SavedOpening =
     SavedOpening(min_x = minX, min_y = minY, width = width, height = height)
 
 internal fun SavedRoomLayout.toRoomLayout(): RoomLayout? {
-    if (!listOf(width, depth, height).all { it.isFinite() && it > 0f }) return null
-
     val door = door?.toOpening() ?: return null
     val window = window?.toOpening() ?: return null
-    val furnitureIds = mutableSetOf<String>()
-    val loadedFurniture = mutableListOf<Furniture>()
-    for (item in furniture) {
-        val type =
-            when (item.type) {
-                SavedFurnitureType.SAVED_FURNITURE_TYPE_UNSPECIFIED -> continue
-                SavedFurnitureType.SAVED_FURNITURE_TYPE_RUG -> FurnitureType.Rug
-                SavedFurnitureType.SAVED_FURNITURE_TYPE_BED -> FurnitureType.Bed
-                SavedFurnitureType.SAVED_FURNITURE_TYPE_WARDROBE -> FurnitureType.Wardrobe
-            }
-        if (!item.center_x.isFinite() || !item.center_z.isFinite()) return null
-        if (!furnitureIds.add(item.id)) return null
+    val loadedFurniture =
+        furniture.mapNotNull { item ->
+            val type =
+                when (item.type) {
+                    SavedFurnitureType.SAVED_FURNITURE_TYPE_UNSPECIFIED -> return@mapNotNull null
+                    SavedFurnitureType.SAVED_FURNITURE_TYPE_RUG -> FurnitureType.Rug
+                    SavedFurnitureType.SAVED_FURNITURE_TYPE_BED -> FurnitureType.Bed
+                    SavedFurnitureType.SAVED_FURNITURE_TYPE_WARDROBE -> FurnitureType.Wardrobe
+                }
+            Furniture(item.id, type, item.center_x, item.center_z)
+        }
 
-        loadedFurniture.add(Furniture(item.id, type, item.center_x, item.center_z))
+    return try {
+        RoomLayout(width, depth, height, door, window, loadedFurniture)
+    } catch (_: IllegalArgumentException) {
+        null
     }
-
-    return RoomLayout(width, depth, height, door, window, loadedFurniture)
 }
 
-private fun SavedOpening.toOpening(): Opening? {
-    if (!listOf(min_x, min_y, width, height).all { it.isFinite() }) return null
-    return Opening(minX = min_x, minY = min_y, width = width, height = height)
-}
+private fun SavedOpening.toOpening(): Opening =
+    Opening(minX = min_x, minY = min_y, width = width, height = height)

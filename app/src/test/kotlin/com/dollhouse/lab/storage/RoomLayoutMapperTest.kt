@@ -31,6 +31,14 @@ class RoomLayoutMapperTest {
     }
 
     @Test
+    fun `furniture outside the room makes the layout invalid`() {
+        val saved = defaultRoomLayout.toSaved()
+        val outside = saved.furniture.first().copy(center_x = saved.width + 1f)
+
+        assertNull(saved.copy(furniture = listOf(outside)).toRoomLayout())
+    }
+
+    @Test
     fun `unknown furniture type is skipped`() {
         val saved = defaultRoomLayout.toSaved()
         // Field 2 contains enum value 99
